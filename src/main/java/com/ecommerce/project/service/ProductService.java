@@ -12,4 +12,6 @@ public interface ProductService {
 
 	ProductResponse getProductsByCategory(Long categoryID);
 
+	ProductResponse getProductByKeyword(String keyword);
+
 }

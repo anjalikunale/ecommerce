@@ -30,7 +30,6 @@ public class ProductServiceImpl implements ProductService{
 
 	@Override
 	public ProductDTO addProduct(Product product, Long categoryId) {
-		System.out.println(product.getProductName());
 		Category category = categoryRepository.findById(categoryId)
 				.orElseThrow(() -> new ResourceNotFoundException("Category", "categoryID", categoryId));
 		
@@ -67,6 +66,17 @@ public class ProductServiceImpl implements ProductService{
 		ProductResponse productResponse = new ProductResponse();
 		productResponse.setContent(productDTOs);
 		
+		return productResponse;
+	}
+
+	@Override
+	public ProductResponse getProductByKeyword(String keyword) {
+		List<Product> products = productRepository.findByProductNameLikeIgnoreCase("%"+keyword+"%");
+		List<ProductDTO> productDTOs = products.stream()
+				.map((product)-> modelMapper.map(product, ProductDTO.class))
+				.toList();
+		ProductResponse productResponse = new ProductResponse();
+		productResponse.setContent(productDTOs);
 		return productResponse;
 	}
 
