@@ -3,9 +3,11 @@ package com.ecommerce.project.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -49,5 +51,17 @@ public class ProductController {
 	public ResponseEntity<ProductResponse> getProductsByKeyword(@PathVariable String keyword){
 		ProductResponse productResponse = productService.getProductByKeyword(keyword);
 		return new ResponseEntity<>(productResponse, HttpStatus.FOUND);
+	}
+	
+	@PutMapping("/admin/products/{productID}")
+	public ResponseEntity<ProductDTO> updateProduct(@RequestBody Product productDTO, @PathVariable Long productID){
+		ProductDTO savedProductDTO = productService.updateProduct(productDTO, productID);
+		return new ResponseEntity<>(savedProductDTO, HttpStatus.OK);
+	}
+	
+	@DeleteMapping("/admin/products/{productID}")
+	public ResponseEntity<ProductDTO> deleteProduct(@PathVariable Long productID){
+		ProductDTO productDTO=productService.deleteProduct(productID);
+		return new ResponseEntity<>(productDTO, HttpStatus.OK);
 	}
 }
