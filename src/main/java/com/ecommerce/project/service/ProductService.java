@@ -6,7 +6,7 @@ import com.ecommerce.project.model.Product;
 
 public interface ProductService {
 
-	ProductDTO addProduct(Product product, Long categoryId);
+	ProductDTO addProduct(ProductDTO productDTO, Long categoryId);
 
 	ProductResponse getAllProducts();
 

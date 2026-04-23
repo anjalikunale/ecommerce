@@ -28,11 +28,11 @@ public class ProductController {
 	ProductService productService;
 	
 	@PostMapping("/admin/categories/{categoryID}/product")
-	public ResponseEntity<ProductDTO> addProduct(@RequestBody Product product, @PathVariable Long categoryID){
+	public ResponseEntity<ProductDTO> addProduct(@RequestBody ProductDTO productDTO, @PathVariable Long categoryID){
 		
-		ProductDTO productDTO =productService.addProduct(product, categoryID);
+		ProductDTO savedProductDTO =productService.addProduct(productDTO, categoryID);
 		
-		return new ResponseEntity<>(productDTO, HttpStatus.CREATED);
+		return new ResponseEntity<>(savedProductDTO, HttpStatus.CREATED);
 	}
 	
 	@GetMapping("/public/products")
