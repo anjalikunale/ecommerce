@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +34,12 @@ public class ProductServiceImpl implements ProductService{
 	
 	@Autowired
 	ModelMapper modelMapper;
+	
+	@Autowired
+	FileServiceImpl fileServiceImpl;
+	
+	@Value("${project.image}")
+	private String path;
 
 	@Override
 	public ProductDTO addProduct(ProductDTO productDTO, Long categoryId) {
@@ -119,31 +126,10 @@ public class ProductServiceImpl implements ProductService{
 		Product existingProduct = productRepository.findById(productID)
 				.orElseThrow(()-> new ResourceNotFoundException("Product", "ProductID", productID));
 		
-		String path = "./images";
-		existingProduct.setImage(uploadProductImage(path, file));
+		existingProduct.setImage(fileServiceImpl.uploadProductImage(path, file));
 		productRepository.save(existingProduct);
 		
 		return modelMapper.map(existingProduct, ProductDTO.class);
-	}
-
-	private String uploadProductImage(String path, MultipartFile file) throws IOException {
-		String originalFileName = file.getOriginalFilename();
-		
-		String randomID = UUID.randomUUID().toString();
-		
-		String fileName = randomID.concat(originalFileName.substring(originalFileName.lastIndexOf('.')));
-		
-		String filePath = path + File.separator + fileName;
-		
-		File folder = new File(path);
-		
-		if(!folder.exists()) {
-			folder.mkdir();
-		}
-		
-		Files.copy(file.getInputStream(), Paths.get(filePath));
-		
-		return fileName;
 	}
 
 }
