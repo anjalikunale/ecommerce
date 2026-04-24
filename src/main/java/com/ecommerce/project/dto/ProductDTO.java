@@ -4,23 +4,25 @@ public class ProductDTO {
 	private Long productId;
 	private String productName;
 	private String image;
+	private String description;
 	private Integer quantity;
 	private double price;
 	private double discount;
 	private double specialPrice;
 	
-	
-	public ProductDTO(Long productId, String productName, String image, Integer quantity, double price, double discount,
-			double specialPrice) {
+	public ProductDTO(Long productId, String productName, String image, String description, Integer quantity,
+			double price, double discount, double specialPrice) {
 		super();
 		this.productId = productId;
 		this.productName = productName;
 		this.image = image;
+		this.description = description;
 		this.quantity = quantity;
 		this.price = price;
 		this.discount = discount;
 		this.specialPrice = specialPrice;
 	}
+	
 	public ProductDTO() {
 		super();
 	}
@@ -65,6 +67,12 @@ public class ProductDTO {
 	}
 	public void setSpecialPrice(double specialPrice) {
 		this.specialPrice = specialPrice;
+	}
+	public String getDescription() {
+		return description;
+	}
+	public void setDescription(String description) {
+		this.description = description;
 	}
 	
 	

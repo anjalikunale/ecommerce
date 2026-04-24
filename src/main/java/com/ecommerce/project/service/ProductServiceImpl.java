@@ -1,12 +1,18 @@
 package com.ecommerce.project.service;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.project.dto.ProductDTO;
 import com.ecommerce.project.dto.ProductResponse;
@@ -81,9 +87,11 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 	@Override
-	public ProductDTO updateProduct(Product product, Long productId) {
+	public ProductDTO updateProduct(ProductDTO productDTO, Long productId) {
 		Product existingProduct = productRepository.findById(productId)
 				.orElseThrow(()-> new ResourceNotFoundException("Product", "ProductId", productId));
+		
+		Product product = modelMapper.map(productDTO, Product.class);
 		
 		existingProduct.setProductName(product.getProductName());
 		existingProduct.setDescription(product.getDescription());
@@ -106,4 +114,53 @@ public class ProductServiceImpl implements ProductService{
 		return modelMapper.map(product, ProductDTO.class);
 	}
 
+	@Override
+	public ProductDTO updateProductImage(Long productID, MultipartFile file) throws IOException {
+		Product existingProduct = productRepository.findById(productID)
+				.orElseThrow(()-> new ResourceNotFoundException("Product", "ProductID", productID));
+		
+		String path = "./images";
+		existingProduct.setImage(uploadProductImage(path, file));
+		productRepository.save(existingProduct);
+		
+		return modelMapper.map(existingProduct, ProductDTO.class);
+	}
+
+	private String uploadProductImage(String path, MultipartFile file) throws IOException {
+		String originalFileName = file.getOriginalFilename();
+		
+		String randomID = UUID.randomUUID().toString();
+		
+		String fileName = randomID.concat(originalFileName.substring(originalFileName.lastIndexOf('.')));
+		
+		String filePath = path + File.separator + fileName;
+		
+		File folder = new File(path);
+		
+		if(!folder.exists()) {
+			folder.mkdir();
+		}
+		
+		Files.copy(file.getInputStream(), Paths.get(filePath));
+		
+		return fileName;
+	}
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,7 @@
 package com.ecommerce.project.controller;
 
+import java.io.IOException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,12 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.project.dto.ProductDTO;
 import com.ecommerce.project.dto.ProductResponse;
-import com.ecommerce.project.model.Category;
-import com.ecommerce.project.model.Product;
-import com.ecommerce.project.service.CategoryService;
 import com.ecommerce.project.service.ProductService;
 
 @RestController
@@ -54,7 +54,7 @@ public class ProductController {
 	}
 	
 	@PutMapping("/admin/products/{productID}")
-	public ResponseEntity<ProductDTO> updateProduct(@RequestBody Product productDTO, @PathVariable Long productID){
+	public ResponseEntity<ProductDTO> updateProduct(@RequestBody ProductDTO productDTO, @PathVariable Long productID){
 		ProductDTO savedProductDTO = productService.updateProduct(productDTO, productID);
 		return new ResponseEntity<>(savedProductDTO, HttpStatus.OK);
 	}
@@ -64,4 +64,31 @@ public class ProductController {
 		ProductDTO productDTO=productService.deleteProduct(productID);
 		return new ResponseEntity<>(productDTO, HttpStatus.OK);
 	}
+	
+	@PutMapping("/admin/products/{productID}/image")
+	public ResponseEntity<ProductDTO> updateProductImage(@PathVariable Long productID, @RequestParam ("image") MultipartFile image) throws IOException{
+		ProductDTO updatedProductDTO = productService.updateProductImage(productID, image);
+		return new ResponseEntity<>(updatedProductDTO, HttpStatus.OK);
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
