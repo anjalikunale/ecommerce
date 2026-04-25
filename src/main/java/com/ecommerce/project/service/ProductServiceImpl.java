@@ -7,9 +7,15 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
+import javax.swing.SortOrder;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -55,22 +61,49 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 	@Override
-	public ProductResponse getAllProducts() {
-		List<Product> products = productRepository.findAll();
+	public ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sorOrder) {
+		
+		Sort sortByAndOrder = sorOrder.equalsIgnoreCase("asc")
+				? Sort.by(sortBy).ascending()
+						: Sort.by(sortBy).descending();
+		
+		Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+	
+		Page<Product> productPage = productRepository.findAll(pageDetails);
+		
+		List<Product> products = productPage.getContent();
+		
 		List<ProductDTO> prudtsDTOs = products.stream()
 				.map((product)-> modelMapper.map(product, ProductDTO.class))
 				.toList();
+		
 		ProductResponse productResponse = new ProductResponse();
 		productResponse.setContent(prudtsDTOs);
+		productResponse.setPageNumber(productPage.getNumber());
+		productResponse.setPageSize(productPage.getSize());
+		productResponse.setTotalElements(productPage.getTotalElements());
+		productResponse.setTotalPages(productPage.getTotalPages());
+		productResponse.setLastPage(productPage.isLast());
 		return productResponse;
 	}
 	
+	
+	
 	@Override
-	public ProductResponse getProductsByCategory(Long categoryID) {
+	public ProductResponse getProductsByCategory(Long categoryID, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+		
 		Category category = categoryRepository.findById(categoryID)
 				.orElseThrow(()-> new ResourceNotFoundException("Category", "CategorID", categoryID));
 		
-		List<Product> products = productRepository.findByCategoryOrderByPriceAsc(category);
+		Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+				? Sort.by(sortBy).ascending()
+						: Sort.by(sortBy).descending();
+		
+		Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+		
+		Page<Product> pageProduct = productRepository.findByCategoryOrderByPriceAsc(category, pageDetails);
+		
+		List<Product> products = pageProduct.getContent();
 		
 		List<ProductDTO> productDTOs = products.stream()
 				.map((product)->modelMapper.map(product, ProductDTO.class))
@@ -78,25 +111,49 @@ public class ProductServiceImpl implements ProductService{
 		
 		ProductResponse productResponse = new ProductResponse();
 		productResponse.setContent(productDTOs);
+		productResponse.setPageNumber(pageProduct.getNumber());
+		productResponse.setPageSize(pageProduct.getSize());
+		productResponse.setTotalElements(pageProduct.getTotalElements());
+		productResponse.setTotalPages(pageProduct.getTotalPages());
+		productResponse.setLastPage(pageProduct.isLast());
 		
 		return productResponse;
 	}
 
+	
+	
 	@Override
-	public ProductResponse getProductByKeyword(String keyword) {
-		List<Product> products = productRepository.findByProductNameLikeIgnoreCase("%"+keyword+"%");
+	public ProductResponse getProductByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+		
+		Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+				? Sort.by(sortBy).ascending()
+						: Sort.by(sortBy).descending();
+	
+		Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+		
+		Page<Product> pageProduct = productRepository.findByProductNameLikeIgnoreCase("%"+keyword+"%", pageDetails);
+		
+		List<Product> products = pageProduct.getContent();
+		
 		List<ProductDTO> productDTOs = products.stream()
 				.map((product)-> modelMapper.map(product, ProductDTO.class))
 				.toList();
 		ProductResponse productResponse = new ProductResponse();
+		
 		productResponse.setContent(productDTOs);
+		productResponse.setPageNumber(pageProduct.getNumber());
+		productResponse.setPageSize(pageProduct.getSize());
+		productResponse.setTotalElements(pageProduct.getTotalElements());
+		productResponse.setTotalPages(pageProduct.getTotalPages());
+		productResponse.setLastPage(pageProduct.isLast());
+		
 		return productResponse;
 	}
 
 	@Override
 	public ProductDTO updateProduct(ProductDTO productDTO, Long productId) {
 		Product existingProduct = productRepository.findById(productId)
-				.orElseThrow(()-> new ResourceNotFoundException("Product", "ProductId", productId));
+				.orElseThrow(()-> new ResourceNotFoundException("Product", "productId", productId));
 		
 		Product product = modelMapper.map(productDTO, Product.class);
 		
@@ -113,18 +170,18 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 	@Override
-	public ProductDTO deleteProduct(Long productID) {
-		Product product = productRepository.findById(productID)
-				.orElseThrow(()->new ResourceNotFoundException("Product", "ProductID", productID));
+	public ProductDTO deleteProduct(Long productId) {
+		Product product = productRepository.findById(productId)
+				.orElseThrow(()->new ResourceNotFoundException("Product", "productId", productId));
 		
 		productRepository.delete(product);
 		return modelMapper.map(product, ProductDTO.class);
 	}
 
 	@Override
-	public ProductDTO updateProductImage(Long productID, MultipartFile file) throws IOException {
-		Product existingProduct = productRepository.findById(productID)
-				.orElseThrow(()-> new ResourceNotFoundException("Product", "ProductID", productID));
+	public ProductDTO updateProductImage(Long productId, MultipartFile file) throws IOException {
+		Product existingProduct = productRepository.findById(productId)
+				.orElseThrow(()-> new ResourceNotFoundException("Product", "productId", productId));
 		
 		existingProduct.setImage(fileServiceImpl.uploadProductImage(path, file));
 		productRepository.save(existingProduct);
@@ -133,20 +190,3 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

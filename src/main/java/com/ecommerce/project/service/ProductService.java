@@ -12,16 +12,16 @@ public interface ProductService {
 
 	ProductDTO addProduct(ProductDTO productDTO, Long categoryId);
 
-	ProductResponse getAllProducts();
+	ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
-	ProductResponse getProductsByCategory(Long categoryID);
+	ProductResponse getProductsByCategory(Long categoryID, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
-	ProductResponse getProductByKeyword(String keyword);
+	ProductResponse getProductByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
 	ProductDTO updateProduct(ProductDTO productDTO, Long productId);
 
-	ProductDTO deleteProduct(Long productID);
+	ProductDTO deleteProduct(Long productId);
 
-	ProductDTO updateProductImage(Long productID, MultipartFile image) throws IOException;
+	ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException;
 
 }
